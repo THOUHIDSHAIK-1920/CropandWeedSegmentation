@@ -1,0 +1,30 @@
+# Build files
+build/
+bin/
+lib/
+obj/
+*.exe
+*.o
+*.obj
+*.a
+*.lib
+
+# Python virtual environment and caches
+venv/
+.venv/
+__pycache__/
+*.pyc
+
+# Local runtime upload caches
+temp_uploads/
+
+# User-specific or IDE configs
+.idea/
+.vscode/
+CMakeSettings.json
+CompilerIdCXX/
+CompilerIdC/
+
+# OS files
+Thumbs.db
+Desktop.ini
