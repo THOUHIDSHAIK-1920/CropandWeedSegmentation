@@ -171,20 +171,9 @@ if img is not None:
         crop_percentage = 0.0
         weed_percentage = 0.0
 
-    # 8. Render Stats Grid
-    col1, col2, col3, col4 = st.columns(4)
-    with col1:
-        st.markdown(f'<div class="metric-card"><div class="metric-label">Crops Detected</div><div class="metric-value" style="color:#60a5fa">{num_crops}</div></div>', unsafe_allow_html=True)
-    with col2:
-        st.markdown(f'<div class="metric-card"><div class="metric-label">Weeds Detected</div><div class="metric-value" style="color:#f87171">{num_weeds}</div></div>', unsafe_allow_html=True)
-    with col3:
-        st.markdown(f'<div class="metric-card"><div class="metric-label">Crop Area %</div><div class="metric-value" style="color:#eab308">{crop_percentage:.2f}%</div></div>', unsafe_allow_html=True)
-    with col4:
-        st.markdown(f'<div class="metric-card"><div class="metric-label">Weed Area %</div><div class="metric-value" style="color:#ef4444">{weed_percentage:.2f}%</div></div>', unsafe_allow_html=True)
-
     st.markdown("---")
 
-    # 9. Main Visualizations (Side by Side)
+    # 8. Main Visualizations (Side by Side)
     vis1, vis2 = st.columns(2)
     with vis1:
         st.subheader("Original Input")
@@ -215,11 +204,14 @@ if img is not None:
     st.markdown("---")
     with st.container(border=True):
         st.markdown('<div style="font-size: 0.95rem; font-weight: 700; color: #ffffff; letter-spacing: 0.05em; margin-bottom: 16px; text-transform: uppercase;">STATISTICAL REPORT</div>', unsafe_allow_html=True)
-        report_text = f"Total Vegetation Area: {total_veg_area} px\n" \
-                      f"Estimated Crop Area:   {crop_area} px\n" \
-                      f"Estimated Weed Area:   {weed_area} px\n" \
-                      f"Crop Percentage:       {crop_percentage:.2f} %\n" \
-                      f"Weed Percentage:       {weed_percentage:.2f} %\n" \
-                      f"Detected Crop Regions: {num_crops}\n" \
-                      f"Detected Weed Regions: {num_weeds}"
+        report_text = (
+            f"Total Vegetation Area: {total_veg_area} px\n"
+            f"Estimated Crop Area:   {crop_area} px\n"
+            f"Estimated Weed Area:   {weed_area} px\n"
+            f"Crop Percentage:       {crop_percentage:.2f} %\n"
+            f"Weed Percentage:       {weed_percentage:.2f} %\n"
+            f"Detected Crop Regions: {num_crops}\n"
+            f"Detected Weed Regions: {num_weeds}"
+        )
         st.markdown(f'<pre class="report-box">{report_text}</pre>', unsafe_allow_html=True)
+

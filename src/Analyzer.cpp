@@ -26,7 +26,6 @@ void Analyzer::analyze(const cv::Mat& cropMask, const cv::Mat& weedMask) {
 
 std::string Analyzer::getReport(int numCrops, int numWeeds) const {
     std::stringstream ss;
-    ss << "=== Segmentation Analysis Report ===\n";
     ss << "Total Vegetation Area: " << totalVegetationArea << " px\n";
     ss << "Estimated Crop Area:   " << cropArea << " px\n";
     ss << "Estimated Weed Area:   " << weedArea << " px\n";
@@ -34,7 +33,6 @@ std::string Analyzer::getReport(int numCrops, int numWeeds) const {
     ss << "Crop Percentage:       " << cropPercentage << " %\n";
     ss << "Weed Percentage:       " << weedPercentage << " %\n";
     ss << "Detected Crop Regions: " << numCrops << "\n";
-    ss << "Detected Weed Regions: " << numWeeds << "\n";
-    ss << "====================================\n";
+    ss << "Detected Weed Regions: " << numWeeds;
     return ss.str();
 }
