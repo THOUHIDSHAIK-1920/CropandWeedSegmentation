@@ -16,13 +16,13 @@ st.markdown("""
 <style>
     .report-box {
         font-family: 'Courier New', Courier, monospace;
-        background: #0f172a;
-        border: 1px solid rgba(255,255,255,0.08);
-        border-radius: 12px;
-        padding: 16px;
-        color: #34d399;
+        background: #050811;
+        border: 1px solid rgba(255,255,255,0.04);
+        border-radius: 8px;
+        padding: 20px;
+        color: #00e676;
         font-size: 0.95rem;
-        line-height: 1.5;
+        line-height: 1.6;
         overflow-x: auto;
     }
     .metric-card {
@@ -213,14 +213,13 @@ if img is not None:
 
     # 11. Report Text
     st.markdown("---")
-    st.subheader("📊 Statistical Analysis Report")
-    report_text = f"=== Segmentation Analysis Report ===\n" \
-                  f"Total Vegetation Area: {total_veg_area:,} px\n" \
-                  f"Estimated Crop Area:   {crop_area:,} px\n" \
-                  f"Estimated Weed Area:   {weed_area:,} px\n" \
-                  f"Crop Percentage:       {crop_percentage:.2f} %\n" \
-                  f"Weed Percentage:       {weed_percentage:.2f} %\n" \
-                  f"Detected Crop Regions: {num_crops}\n" \
-                  f"Detected Weed Regions: {num_weeds}\n" \
-                  f"===================================="
-    st.markdown(f'<pre class="report-box">{report_text}</pre>', unsafe_allow_html=True)
+    with st.container(border=True):
+        st.markdown('<div style="font-size: 0.95rem; font-weight: 700; color: #ffffff; letter-spacing: 0.05em; margin-bottom: 16px; text-transform: uppercase;">STATISTICAL REPORT</div>', unsafe_allow_html=True)
+        report_text = f"Total Vegetation Area: {total_veg_area} px\n" \
+                      f"Estimated Crop Area:   {crop_area} px\n" \
+                      f"Estimated Weed Area:   {weed_area} px\n" \
+                      f"Crop Percentage:       {crop_percentage:.2f} %\n" \
+                      f"Weed Percentage:       {weed_percentage:.2f} %\n" \
+                      f"Detected Crop Regions: {num_crops}\n" \
+                      f"Detected Weed Regions: {num_weeds}"
+        st.markdown(f'<pre class="report-box">{report_text}</pre>', unsafe_allow_html=True)
