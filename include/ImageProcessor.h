@@ -11,6 +11,9 @@ public:
     // Load image from path and store in originalImage
     bool loadImage(const std::string& path);
 
+    // Set frame directly for video processing
+    void setFrame(const cv::Mat& frame);
+
     // Getters for processed images
     cv::Mat getOriginalImage() const { return originalImage; }
     cv::Mat getPreprocessedImage() const { return preprocessedImage; }

@@ -1,3 +1,4 @@
 @echo off
 echo Starting Crop & Weed Segmentation Web Dashboard...
-.\venv\Scripts\streamlit.exe run app.py
+start http://localhost:8000
+.\venv\Scripts\python.exe -m http.server 8000

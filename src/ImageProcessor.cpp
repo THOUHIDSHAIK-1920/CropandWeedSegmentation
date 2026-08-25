@@ -13,6 +13,14 @@ bool ImageProcessor::loadImage(const std::string& path) {
     return true;
 }
 
+void ImageProcessor::setFrame(const cv::Mat& frame) {
+    if(!frame.empty()) {
+        originalImage = frame.clone();
+        preprocess();
+        convertColorSpaces();
+    }
+}
+
 void ImageProcessor::preprocess() {
     if (originalImage.empty()) return;
 

@@ -1,0 +1,239 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Smart Weed Removal System | Crop & Weed Segmentation</title>
+    <meta name="description" content="Real-time autonomous smart agricultural machine for weed detection and removal using Rule-Based Computer Vision (HSV + ExG + OpenCV).">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+    <script async src="https://docs.opencv.org/4.8.0/opencv.js" type="text/javascript"></script>
+</head>
+<body>
+
+<!-- Hidden image for default sample -->
+<img id="img-source" style="display:none;" crossorigin="anonymous" />
+<video id="webcam-source" style="display:none;" autoplay playsinline muted></video>
+
+<div class="app-shell">
+
+    <!-- Top Header Bar -->
+    <header class="top-bar">
+        <div class="top-bar-left">
+            <div class="logo-icon">🌿</div>
+            <div class="top-bar-title">
+                <span class="title-main">SMART WEED REMOVAL SYSTEM</span>
+                <span class="title-sub">Rule-Based CV · HSV + ExG · OpenCV</span>
+            </div>
+        </div>
+        <div class="top-bar-center">
+            <div class="mode-tabs">
+                <button class="mode-tab active" id="btn-simulation" onclick="startSimulation()">
+                    <span class="tab-icon">🤖</span> Simulation Mode
+                </button>
+                <button class="mode-tab" id="btn-live" onclick="startLiveCamera()">
+                    <span class="tab-icon">📷</span> Live Camera
+                </button>
+                <button class="mode-tab" id="btn-static" onclick="startStatic()">
+                    <span class="tab-icon">🖼️</span> Static Analysis
+                </button>
+            </div>
+        </div>
+        <div class="top-bar-right">
+            <div class="status-dot active" id="status-dot"></div>
+            <span id="status-label" class="status-label">SYSTEM ACTIVE</span>
+        </div>
+    </header>
+
+    <!-- Main Layout -->
+    <div class="main-layout">
+
+        <!-- Left Panel: Controls -->
+        <aside class="control-panel">
+            <div class="panel-section">
+                <h3 class="section-title">⚙️ Detection Parameters</h3>
+                <div class="slider-row">
+                    <label>Area Threshold <span class="val" id="val-area">500</span></label>
+                    <input type="range" id="area_threshold" min="50" max="5000" step="50" value="500">
+                </div>
+                <div class="slider-row">
+                    <label>ExG Threshold <span class="val" id="val-exg">30</span></label>
+                    <input type="range" id="exg_threshold" min="0" max="100" step="5" value="30">
+                </div>
+            </div>
+
+            <div class="panel-section">
+                <h3 class="section-title">🟢 HSV Green Range</h3>
+                <div class="slider-row"><label>Hue Min <span class="val" id="val-hmin">30</span></label><input type="range" id="hsv_h_min" min="0" max="180" value="30"></div>
+                <div class="slider-row"><label>Hue Max <span class="val" id="val-hmax">85</span></label><input type="range" id="hsv_h_max" min="0" max="180" value="85"></div>
+                <div class="slider-row"><label>Sat Min <span class="val" id="val-smin">40</span></label><input type="range" id="hsv_s_min" min="0" max="255" value="40"></div>
+                <div class="slider-row"><label>Sat Max <span class="val" id="val-smax">255</span></label><input type="range" id="hsv_s_max" min="0" max="255" value="255"></div>
+                <div class="slider-row"><label>Val Min <span class="val" id="val-vmin">40</span></label><input type="range" id="hsv_v_min" min="0" max="255" value="40"></div>
+                <div class="slider-row"><label>Val Max <span class="val" id="val-vmax">255</span></label><input type="range" id="hsv_v_max" min="0" max="255" value="255"></div>
+            </div>
+
+            <div class="panel-section">
+                <h3 class="section-title">🔬 Morphology</h3>
+                <div class="slider-row"><label>Open Kernel <span class="val" id="val-mopen">3</span></label><input type="range" id="morph_open" min="0" max="15" step="2" value="3"></div>
+                <div class="slider-row"><label>Close Kernel <span class="val" id="val-mclose">7</span></label><input type="range" id="morph_close" min="0" max="25" step="2" value="7"></div>
+            </div>
+
+            <div class="panel-section" id="static-upload-section" style="display:none;">
+                <h3 class="section-title">📁 Upload Image</h3>
+                <label class="upload-label" for="image-upload">
+                    <span>Choose Field Image</span>
+                    <input type="file" id="image-upload" accept="image/*">
+                </label>
+            </div>
+
+            <div class="panel-section">
+                <h3 class="section-title">🚜 Simulation Speed</h3>
+                <div class="slider-row"><label>Movement Speed <span class="val" id="val-speed">2</span>px/frame</label><input type="range" id="sim_speed" min="1" max="10" step="1" value="2"></div>
+            </div>
+
+            <!-- Pipeline Steps -->
+            <div class="panel-section">
+                <h3 class="section-title">🔄 Algorithm Pipeline</h3>
+                <div class="pipeline">
+                    <div class="pipe-step active" id="pipe-hsv">HSV Convert</div>
+                    <div class="pipe-arrow">↓</div>
+                    <div class="pipe-step" id="pipe-exg">ExG Index</div>
+                    <div class="pipe-arrow">↓</div>
+                    <div class="pipe-step" id="pipe-thresh">Threshold</div>
+                    <div class="pipe-arrow">↓</div>
+                    <div class="pipe-step" id="pipe-morph">Morphology</div>
+                    <div class="pipe-arrow">↓</div>
+                    <div class="pipe-step" id="pipe-contour">Contours</div>
+                    <div class="pipe-arrow">↓</div>
+                    <div class="pipe-step" id="pipe-classify">Area Classify</div>
+                    <div class="pipe-arrow">↓</div>
+                    <div class="pipe-step" id="pipe-target">Machine Target</div>
+                </div>
+            </div>
+        </aside>
+
+        <!-- Center: Live Camera View -->
+        <main class="camera-area">
+            <!-- Field View Canvas -->
+            <div class="field-viewport" id="field-viewport">
+                <canvas id="canvas-field" aria-label="Live field detection view"></canvas>
+                <!-- HUD Overlay -->
+                <div class="hud-overlay">
+                    <div class="hud-tl">
+                        <span class="hud-badge" id="hud-mode">SIM</span>
+                        <span class="hud-badge green" id="hud-cam">CAM LIVE</span>
+                    </div>
+                    <div class="hud-tr">
+                        <span class="hud-badge red blink" id="hud-weed-alert" style="display:none;">⚠ WEED DETECTED</span>
+                    </div>
+                    <div class="hud-bl">
+                        <span class="hud-text" id="hud-pos">MACHINE POS: –</span>
+                    </div>
+                    <div class="hud-br">
+                        <span class="hud-text" id="hud-target">TARGET: –</span>
+                    </div>
+                    <!-- Scanner sweep -->
+                    <div class="scanner-line" id="scanner-line"></div>
+                </div>
+                <!-- Loading overlay -->
+                <div class="cv-loading" id="cv-loading">
+                    <div class="cv-spinner"></div>
+                    <p id="cv-loading-text">Initializing OpenCV.js (WASM)...</p>
+                </div>
+            </div>
+
+            <!-- Machine Status Bar -->
+            <div class="machine-status-bar">
+                <div class="mstep" id="mstep-scan">
+                    <div class="mstep-icon">📡</div>
+                    <div class="mstep-label">SCANNING</div>
+                </div>
+                <div class="mstep-arrow">→</div>
+                <div class="mstep" id="mstep-detect">
+                    <div class="mstep-icon">🎯</div>
+                    <div class="mstep-label">DETECTED</div>
+                </div>
+                <div class="mstep-arrow">→</div>
+                <div class="mstep" id="mstep-move">
+                    <div class="mstep-icon">🦾</div>
+                    <div class="mstep-label">MOVING</div>
+                </div>
+                <div class="mstep-arrow">→</div>
+                <div class="mstep" id="mstep-pluck">
+                    <div class="mstep-icon">✂️</div>
+                    <div class="mstep-label">PLUCKING</div>
+                </div>
+                <div class="mstep-arrow">→</div>
+                <div class="mstep" id="mstep-done">
+                    <div class="mstep-icon">✅</div>
+                    <div class="mstep-label">REMOVED</div>
+                </div>
+            </div>
+
+            <!-- Action Log -->
+            <div class="action-log" id="action-log">
+                <div class="log-line">SYSTEM › Machine initialized.</div>
+            </div>
+        </main>
+
+        <!-- Right Panel: Stats Dashboard -->
+        <aside class="stats-panel">
+            <h3 class="section-title">📊 Live Statistics</h3>
+
+            <div class="stat-block">
+                <div class="stat-label">Crops Detected</div>
+                <div class="stat-value crop" id="stat-crops">0</div>
+            </div>
+            <div class="stat-block">
+                <div class="stat-label">Weeds Detected</div>
+                <div class="stat-value weed" id="stat-weeds">0</div>
+            </div>
+            <div class="stat-block">
+                <div class="stat-label">Weeds Removed</div>
+                <div class="stat-value removed" id="stat-removed">0</div>
+            </div>
+            <div class="stat-block">
+                <div class="stat-label">Crop Coverage</div>
+                <div class="stat-value" id="stat-coverage">0.0%</div>
+            </div>
+
+            <div class="divider"></div>
+
+            <h3 class="section-title">🤖 Machine Status</h3>
+            <div class="status-card">
+                <div class="sc-row"><span class="sc-label">Machine</span><span class="sc-value green" id="sc-machine">ACTIVE</span></div>
+                <div class="sc-row"><span class="sc-label">Camera</span><span class="sc-value green" id="sc-camera">SCANNING</span></div>
+                <div class="sc-row"><span class="sc-label">Detection</span><span class="sc-value" id="sc-detection">READY</span></div>
+                <div class="sc-row"><span class="sc-label">Target</span><span class="sc-value" id="sc-target">–</span></div>
+                <div class="sc-row"><span class="sc-label">Action</span><span class="sc-value yellow" id="sc-action">INITIALIZING</span></div>
+            </div>
+
+            <div class="divider"></div>
+
+            <h3 class="section-title">📷 Pipeline Views</h3>
+            <div class="mini-views">
+                <div class="mini-view-card">
+                    <canvas id="mini-hsv" width="160" height="90"></canvas>
+                    <div class="mini-label">HSV Mask</div>
+                </div>
+                <div class="mini-view-card">
+                    <canvas id="mini-clean" width="160" height="90"></canvas>
+                    <div class="mini-label">Clean Mask</div>
+                </div>
+                <div class="mini-view-card">
+                    <canvas id="mini-weed" width="160" height="90"></canvas>
+                    <div class="mini-label">Weed Mask</div>
+                </div>
+                <div class="mini-view-card">
+                    <canvas id="mini-crop" width="160" height="90"></canvas>
+                    <div class="mini-label">Crop Mask</div>
+                </div>
+            </div>
+        </aside>
+
+    </div><!-- end main-layout -->
+</div><!-- end app-shell -->
+
+<script src="script.js"></script>
+</body>
+</html>

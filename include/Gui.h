@@ -30,9 +30,45 @@ private:
         HOME,
         PROCESSING,
         SEGMENTATION,
-        ANALYSIS
+        ANALYSIS,
+        DASHBOARD // New central state for live machine feed
     };
     State currentState = State::HOME;
+
+    // Simulation & Live Modes
+    enum class CameraMode {
+        STATIC,
+        LIVE,
+        SIMULATION
+    };
+    CameraMode cameraMode = CameraMode::STATIC;
+
+    enum class MachineState {
+        ACTIVE,
+        SCANNING,
+        DETECTED,
+        MOVING_TO_TARGET,
+        PLUCKING,
+        REMOVED
+    };
+    MachineState machineState = MachineState::ACTIVE;
+
+    cv::VideoCapture cap;
+    cv::Mat simulationBaseImage;
+    int simulationScrollY = 0;
+    const int SIMULATION_WINDOW_HEIGHT = 720;
+    int simulationSpeed = 2; // Can be adjusted
+
+    int totalWeedsRemoved = 0;
+    int totalWeedsDetected = 0;
+    int totalCropsDetected = 0;
+    
+    cv::Rect currentTargetWeed;
+    cv::Point machinePos; // Position of the robotic arm end effector (x, y)
+    int pluckingTimer = 0;
+
+    void processRealTimeFrame();
+    void renderLiveDashboard();
 
     // Image path input
     char imagePathBuffer[256] = "data/sample_images/sample1.jpg";

@@ -12,6 +12,7 @@ void Segmenter::segment(const cv::Mat& bgrImage, const cv::Mat& vegetationMask) 
 
     numCrops = 0;
     numWeeds = 0;
+    weedRectangles.clear();
 
     std::vector<std::vector<cv::Point>> contours;
     std::vector<cv::Vec4i> hierarchy;
@@ -35,7 +36,18 @@ void Segmenter::segment(const cv::Mat& bgrImage, const cv::Mat& vegetationMask) 
             // Draw bounding box for weed
             cv::Rect boundingBox = cv::boundingRect(contours[i]);
             cv::rectangle(resultImage, boundingBox, cv::Scalar(0, 0, 255), 2); // Red for weed
+            weedRectangles.push_back(boundingBox);
             numWeeds++;
         }
     }
+}
+
+void Segmenter::maskOutWeed(const cv::Rect& weedRect) {
+    // Fill the weed rectangle with black on the mask to remove it
+    cv::rectangle(weedMask, weedRect, cv::Scalar(0), cv::FILLED);
+    
+    // Draw a green checkmark or text on the result image to show it's removed
+    cv::rectangle(resultImage, weedRect, cv::Scalar(0, 255, 0), 2); // Green means removed
+    cv::putText(resultImage, "REMOVED", cv::Point(weedRect.x, weedRect.y - 5), 
+                cv::FONT_HERSHEY_SIMPLEX, 0.5, cv::Scalar(0, 255, 0), 1);
 }
